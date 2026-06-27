@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon Suivi Santé</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #FAFAF8;
+    --bg2: #F2F0EB;
+    --text: #1a1a1a;
+    --muted: #8a8780;
+    --border: #E0DDD7;
+    --green: #00C853;
+    --green-bg: #E0FFF0;
+    --yellow: #FFB300;
+    --yellow-bg: #FFF8DC;
+    --red: #FF1744;
+    --red-bg: #FFE5EA;
+    --neutral: #E8E6E1;
+    --neutral-bg: #F5F4F1;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(0,0,0,.07);
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    max-width: 780px;
+    margin: 0 auto 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .title-block h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .title-block p {
+    font-size: .8rem;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .nav-btns {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .nav-btns button {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    font-size: 1rem;
+    cursor: pointer;
+    display: grid; place-items: center;
+    transition: background .15s;
+  }
+  .nav-btns button:hover { background: var(--bg2); }
+  .month-label {
+    font-size: .85rem;
+    font-weight: 500;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  /* Legend */
+  .legend {
+    max-width: 780px;
+    margin: 0 auto 20px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+  .legend-dot.green { background: var(--green); }
+  .legend-dot.yellow { background: var(--yellow); }
+  .legend-dot.red { background: var(--red); }
+  .legend-dot.neutral { background: var(--neutral); border: 1px solid var(--border); }
+
+  /* Calendar grid */
+  .calendar {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .weekday {
+    text-align: center;
+    font-size: .7rem;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 4px 0;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-cell {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 6px 7px;
+    min-height: 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow);
+    transition: box-shadow .15s;
+  }
+  .day-cell:hover { box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+
+  .day-cell.empty {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .day-cell.today {
+    border-color: var(--text);
+  }
+
+  .day-num {
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .day-cell.today .day-num {
+    color: var(--text);
+    background: var(--text);
+    color: white;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: .68rem;
+  }
+
+  .trackers {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  .tracker-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 5px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: .65rem;
+    font-weight: 500;
+    font-family: inherit;
+    width: 100%;
+    transition: transform .1s, background .15s;
+    background: var(--neutral-bg);
+    color: var(--muted);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tracker-btn:active { transform: scale(.95); }
+
+  .tracker-btn.state-1 { background: var(--green); color: white; }
+  .tracker-btn.state-2 { background: var(--yellow); color: white; }
+  .tracker-btn.state-3 { background: var(--red); color: white; }
+
+  .tracker-btn .icon { font-size: .8rem; line-height: 1; flex-shrink: 0; }
+  .tracker-btn .label { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .tracker-btn .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity .2s;
+  }
+  .tracker-btn.state-1 .status-dot,
+  .tracker-btn.state-2 .status-dot,
+  .tracker-btn.state-3 .status-dot { opacity: 1; }
+
+  /* Pulse animation */
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+  .tracker-btn.pulse { animation: pulse .25s ease; }
+
+  /* Summary bar */
+  .summary {
+    max-width: 780px;
+    margin: 24px auto 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    box-shadow: var(--shadow);
+  }
+  .summary-item { text-align: center; }
+  .summary-item .s-icon { font-size: 1.4rem; }
+  .summary-item .s-label { font-size: .7rem; color: var(--muted); margin-top: 4px; }
+  .summary-item .s-bar {
+    height: 4px;
+    background: var(--bg2);
+    border-radius: 2px;
+    margin: 6px 0 4px;
+    overflow: hidden;
+  }
+  .summary-item .s-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--green);
+    transition: width .4s ease;
+  }
+  .summary-item .s-count { font-size: .72rem; font-weight: 600; }
+
+  /* Responsive */
+  @media (max-width: 560px) {
+    .tracker-btn .label { display: none; }
+    .tracker-btn { justify-content: center; padding: 5px; }
+    .tracker-btn .status-dot { display: none; }
+    .day-cell { min-height: 74px; padding: 6px 4px 5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Suivi santé</h1>
+    <p>Sucre · Sport · Hydratation</p>
+  </div>
+  <div class="nav-btns">
+    <button id="prev-btn" title="Mois précédent">‹</button>
+    <span class="month-label" id="month-label"></span>
+    <button id="next-btn" title="Mois suivant">›</button>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot neutral"></div>Non renseigné</div>
+  <div class="legend-item"><div class="legend-dot green"></div>Bon (1 clic)</div>
+  <div class="legend-item"><div class="legend-dot yellow"></div>Moyen (2 clics)</div>
+  <div class="legend-item"><div class="legend-dot red"></div>Mauvais (3 clics)</div>
+</div>
+
+<div class="calendar">
+  <div class="weekdays" id="weekdays"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<script>
+const DAYS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+const TRACKERS = [
+  { key: 'sugar', icon: '🍬', label: 'Sucre' },
+  { key: 'sport', icon: '🏃', label: 'Sport' },
+  { key: 'water', icon: '💧', label: 'Eau' },
+];
+
+// State: { "2026-06-01": { sugar: 0, sport: 2, water: 1 }, ... }
+let data = JSON.parse(localStorage.getItem('health-tracker-v1') || '{}');
+
+let now = new Date();
+let viewYear = now.getFullYear();
+let viewMonth = now.getMonth();
+
+function save() {
+  localStorage.setItem('health-tracker-v1', JSON.stringify(data));
+}
+
+function getKey(year, month, day) {
+  return `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+function stateClass(n) {
+  if (n === 1) return 'state-1';
+  if (n === 2) return 'state-2';
+  if (n === 3) return 'state-3';
+  return '';
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const label = document.getElementById('month-label');
+  label.textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+
+  // Weekdays header
+  const wdEl = document.getElementById('weekdays');
+  wdEl.innerHTML = DAYS.map(d => `<div class="weekday">${d}</div>`).join('');
+
+  const firstDay = new Date(viewYear, viewMonth, 1);
+  // Mon=0 ... Sun=6
+  let startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const todayStr = getKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let cells = [];
+  for (let i = 0; i < startOffset; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+
+  grid.innerHTML = '';
+
+  cells.forEach(day => {
+    const cell = document.createElement('div');
+    if (day === null) {
+      cell.className = 'day-cell empty';
+      grid.appendChild(cell);
+      return;
+    }
+    const key = getKey(viewYear, viewMonth, day);
+    const dayData = data[key] || {};
+    const isToday = key === todayStr;
+    cell.className = 'day-cell' + (isToday ? ' today' : '');
+
+    const numEl = document.createElement('div');
+    numEl.className = 'day-num';
+    numEl.textContent = day;
+    cell.appendChild(numEl);
+
+    const trackersEl = document.createElement('div');
+    trackersEl.className = 'trackers';
+
+    TRACKERS.forEach(t => {
+      const btn = document.createElement('button');
+      const state = dayData[t.key] || 0;
+      btn.className = `tracker-btn ${stateClass(state)}`;
+      btn.innerHTML = `<span class="icon">${t.icon}</span><span class="label">${t.label}</span><span class="status-dot"></span>`;
+      btn.title = `${t.label} — cliquez pour changer (état: ${state}/3)`;
+      btn.addEventListener('click', () => {
+        if (!data[key]) data[key] = {};
+        data[key][t.key] = ((data[key][t.key] || 0) + 1) % 4;
+        save();
+        // Update button in-place
+        const newState = data[key][t.key];
+        btn.className = `tracker-btn ${stateClass(newState)}`;
+        btn.classList.add('pulse');
+        btn.addEventListener('animationend', () => btn.classList.remove('pulse'), { once: true });
+        updateSummary();
+      });
+      trackersEl.appendChild(btn);
+    });
+
+    cell.appendChild(trackersEl);
+    grid.appendChild(cell);
+  });
+
+  updateSummary();
+}
+
+function updateSummary() {
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const totals = { sugar: 0, sport: 0, water: 0 };
+  const greens = { sugar: 0, sport: 0, water: 0 };
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = getKey(viewYear, viewMonth, d);
+    const dayData = data[key] || {};
+    TRACKERS.forEach(t => {
+      const v = dayData[t.key] || 0;
+      if (v > 0) totals[t.key]++;
+      if (v === 1) greens[t.key]++;
+    });
+  }
+
+  const summary = document.getElementById('summary');
+  summary.innerHTML = TRACKERS.map(t => {
+    const pct = daysInMonth > 0 ? Math.round((greens[t.key] / daysInMonth) * 100) : 0;
+    return `
+      <div class="summary-item">
+        <div class="s-icon">${t.icon}</div>
+        <div class="s-label">${t.label}</div>
+        <div class="s-bar"><div class="s-fill" style="width:${pct}%"></div></div>
+        <div class="s-count">${greens[t.key]} j. ✅ / ${daysInMonth}</div>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('prev-btn').addEventListener('click', () => {
+  viewMonth--;
+  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+  render();
+});
+document.getElementById('next-btn').addEventListener('click', () => {
+  viewMonth++;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
